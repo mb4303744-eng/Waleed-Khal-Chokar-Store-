@@ -1,0 +1,272 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waleed Khal Chokar Store</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>body{font-family:sans-serif;background:#e1f5fe;margin:0}.h{background:#0288d1;color:#fff;padding:14px;text-align:center}.c{max-width:950px;margin:auto;padding:10px}.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.15)}input,select{width:100%;padding:12px;margin:5px 0;border:2px solid #999;border-radius:8px;box-sizing:border-box;font-weight:900;font-size:18px;background:#fffde7}label{font-weight:900;font-size:16px;display:block;margin-top:8px}.btn{padding:14px;width:100%;border:none;border-radius:10px;font-weight:900;font-size:18px;color:#fff;margin-top:10px;cursor:pointer}.bg{grid-template-columns:1fr 1fr;display:grid;gap:10px}.bg3{grid-template-columns:1fr 1fr 1fr;display:grid;gap:10px}table{width:100%;border-collapse:collapse}th,td{border:2px solid #000;padding:10px;text-align:center;font-weight:900;font-size:16px}th{background:#03a9f4;color:#fff;font-size:18px}.tab{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}.t{flex:1;padding:12px 6px;border:none;border-radius:10px;background:#b3e5fc;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}.t.active{background:#0288d1;color:#fff}.ico{font-size:32px}
+#billCard{background:#fff8e7;border:3px solid #0a1e4e;border-radius:16px;overflow:hidden}.billHead{background:#0a1e4e;color:white;padding:16px;text-align:center}.billHead h2{margin:0;font-size:28px}.billHead .store{background:#fff;color:#0a1e4e;display:inline-block;padding:5px 18px;border-radius:20px;font-weight:900;margin-top:6px}.billHead small{display:block;margin-top:6px;font-style:italic}.billInfo{display:flex;gap:10px;padding:12px}.billInfo div{flex:1;background:#fff3d6;border-radius:10px;padding:10px;text-align:center}.billInfo b{font-size:11px;color:#555}.billInfo span{font-size:20px;font-weight:900;color:#0a1e4e;display:block}table.billTable{width:calc(100% - 24px);margin:0 12px;border-collapse:collapse}table.billTable th{background:#0a1e4e;color:white;padding:9px;font-size:13px;border:1px solid #e0c9a0}table.billTable td{border:1px solid #e0c9a0;padding:9px;text-align:center;font-size:14px;font-weight:900}.billFoot{display:flex;justify-content:space-between;align-items:center;padding:14px}.billFoot .thanks{font-size:28px;font-weight:900;color:#0a1e4e;font-style:italic}.billFoot .total{background:#0a1e4e;color:white;padding:10px 14px;border-radius:10px;font-size:18px;font-weight:900}.billFoot .total span{background:#ffe9a8;color:#0a1e4e;padding:4px 10px;border-radius:8px;margin-left:6px}.billBottom{background:#0a1e4e;color:#ffe9a8;text-align:center;padding:10px;font-size:11px}</style></head><body>
+<div class="h"><h2 style="margin:0">Waleed Khal Chokar Store</h2></div>
+<div class="c">
+<div class="tab">
+<button class="t active" onclick="show('e',this)"><span class="ico">📝</span>Entry</button>
+<button class="t" onclick="show('r',this)"><span class="ico">📊</span>Report</button>
+<button class="t" onclick="show('s',this)"><span class="ico">⚙️</span>Manage</button>
+<button class="t" onclick="show('cash',this)"><span class="ico">💵</span>Cash</button>
+</div>
+<div id="e" class="card">
+<label>Date</label><div class="bg3"><div><select id="dDay"></select></div><div><select id="dMonth"><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></div><div><select id="dYear"></select></div></div>
+<label style="color:#0288d1">Customer Name</label><select id="cust" style="font-size:22px;background:#b3e5fc;border:3px solid #0288d1"></select>
+<div class="bg"><div><input id="newc" placeholder="New Customer Name"></div><div><input id="newcPhone" placeholder="Phone 0300xxxxxxx"></div></div>
+<button class="btn" style="background:#ef6c00" onclick="addC()">+ Add Customer</button>
+<label>Entry Type</label><select id="entryType" onchange="onEntryTypeChange()" style="background:#c8e6c9;border:3px solid green;font-size:22px"><option value="Sale">Sale</option><option value="Payment">Payment Received</option><option value="Kiraya">Kiraya</option></select>
+<div id="saleBox">
+<div class="bg"><div><label>Item</label><select id="item" onchange="onItemChange()"><option>Khal</option><option>Chokar</option><option>Feed</option><option>Roti</option></select></div><div id="qtyBox"><label>Quantity</label><input type="number" id="qty" value="1"></div><div id="kgBox" style="display:none"><label>Weight (Kg)</label><input type="number" id="kg" value="0" placeholder="Weight in Kg" step="0.01"></div></div>
+<div class="bg"><div><label id="rateLabel">Rate - Per Bag</label><input type="number" id="rate" value="100" onchange="saveRate()"></div><div><label>Total</label><input type="number" id="total" value="0" step="0.01" style="background:#fff;border:3px solid #2e7d32"></div></div>
+</div>
+<div id="kirayaBox" style="display:none;background:#c8e6c9;border:3px solid green;border-radius:10px;padding:12px">
+<label style="color:green">Kiraya Amount (Rickshaw / Suzuki)</label><input type="number" id="kirayaAmt" value="" placeholder="Kiraya likho - jaise 500" style="background:#fff;border:3px solid green;font-size:22px">
+</div>
+<label>Received / Payment</label><input type="number" id="jama" value="" placeholder=""><button class="btn" style="background:#2e7d32" onclick="save()">Save Entry</button>
+<button class="btn" id="micBtn" style="background:#7b1fa2" onclick="startVoice()">🎤 Mic - Bolo</button>
+<div id="micStatus" style="text-align:center;font-weight:900;margin-top:8px;color:#7b1fa2"></div>
+</div>
+<div id="r" class="card" style="display:none">
+<h3>Customer Report</h3>
+<label>Month</label><select id="mFilter" onchange="renderReport()" style="font-size:22px;background:#c8e6c9;border:3px solid green"></select>
+<label>Customer</label><select id="cFilter" onchange="renderReport()" style="font-size:22px;background:#b3e5fc;border:3px solid #0288d1"><option value="">-- All --</option></select>
+<table id="rt"><thead><tr><th>Date</th><th>Customer</th><th>Type</th><th>Item</th><th>Qty / Kg</th><th>Bill</th><th>Received</th><th>Del</th></tr></thead><tbody></tbody></table>
+<div class="bg" style="margin-top:12px"><div style="background:#fff3e0;border:3px solid #ef6c00;border-radius:10px;padding:12px;text-align:center"><div style="font-size:16px;font-weight:900">Is Month Bill</div><div id="mbBill" style="color:#ef6c00;font-size:30px;font-weight:900">0</div></div><div style="background:#e1f5fe;border:3px solid #0288d1;border-radius:10px;padding:12px;text-align:center"><div style="font-size:16px;font-weight:900">Is Month Baqaya</div><div id="mb" style="color:#0288d1;font-size:30px;font-weight:900">0</div></div></div>
+<hr style="margin:20px 0;border:3px solid #0288d1">
+<label style="font-size:20px;color:#0288d1">Customer Total Baqaya</label><select id="kCust" onchange="renderKhata()" style="font-size:24px;background:#fff9c4;border:4px solid #0288d1;padding:15px"></select>
+<div style="background:#e1f5fe;border:4px solid #0288d1;border-radius:12px;padding:20px;text-align:center;margin-top:10px"><h2 style="margin:0;font-size:28px" id="kName">-</h2><h1 style="color:#0288d1;font-size:56px;margin:10px 0" id="kb">0</h1><div id="kSummary" style="font-size:18px;font-weight:900;background:#fff;padding:10px;border-radius:8px;margin-bottom:8px;border:2px solid #000"></div><div id="kDetails" style="text-align:left;font-size:18px;background:#fff;padding:12px;border-radius:8px;margin-top:10px;border:2px solid #000"></div></div>
+<div style="background:#e1f5fe;border:3px solid #0288d1;border-radius:12px;padding:12px;margin-top:25px">
+<h3 style="margin:0">Send WhatsApp Report</h3>
+<select id="waCust" onchange="autoFillCustNumber()" style="font-size:22px;background:#b3e5fc;border:3px solid #0288d1;margin-top:8px"></select>
+<div class="bg"><div><label>Month</label><select id="waMonth" style="font-size:20px"><option value="">-- All Year --</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></div><div><label>Phone</label><input id="waNumber" placeholder="Auto" style="font-size:18px"></div></div>
+<button class="btn" style="background:#25D366" onclick="shareCustomerWA()">Send on WhatsApp</button>
+</div>
+<button class="btn" style="background:#0a1e4e" onclick="makeBill()">🧾 Bill</button>
+<div id="billArea" style="margin-top:14px"></div>
+<button class="btn" style="background:#7b1fa2;display:none" id="dlBtn" onclick="downloadBill()">📸</button>
+</div>
+<div id="s" class="card" style="display:none">
+<h2 style="text-align:center;color:#0288d1">Manage</h2>
+<div style="border:3px solid #0288d1;border-radius:10px;padding:12px">
+<h3 style="color:#0288d1">Rate Setting</h3>
+<div class="bg"><div><label>Khal Rate</label><input type="number" id="rate_Khal" onchange="saveRateFromManage('Khal')"></div><div><label>Chokar Rate</label><input type="number" id="rate_Chokar" onchange="saveRateFromManage('Chokar')"></div></div>
+<div class="bg"><div><label>Feed Rate</label><input type="number" id="rate_Feed" onchange="saveRateFromManage('Feed')"></div><div><label>Roti Rate (Per Kg)</label><input type="number" id="rate_Roti" onchange="saveRateFromManage('Roti')"></div></div>
+<button class="btn" style="background:#2e7d32" onclick="saveAllRates()">Save All Rates</button>
+</div>
+<div style="border:3px solid #0288d1;border-radius:10px;padding:12px;margin-top:12px">
+<h3 style="color:#0288d1">Customer</h3>
+<label>Old Name</label><select id="renameOld" onchange="fillCustPhone()"></select>
+<div class="bg"><div><input id="renameNew" placeholder="New Name"></div><div><input id="renameNewPhone" placeholder="Phone"></div></div>
+<button class="btn" style="background:#0288d1" onclick="renameCustomerAct()">Update</button>
+<hr>
+<label>Delete?</label><select id="deleteCust"></select>
+<button class="btn" style="background:red" onclick="deleteCustomerAct()">Delete</button>
+</div>
+</div>
+<div id="cash" class="card" style="display:none">
+<label>Date</label><div class="bg3"><div><select id="cDay"></select></div><div><select id="cMonth"><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></div><div><select id="cYear"></select></div></div>
+<div class="bg"><div><label>Item</label><select id="cashItem" onchange="onCashItemChange()"><option>Khal</option><option>Chokar</option><option>Feed</option><option>Roti</option></select></div><div id="cashQtyBox"><label>Bag</label><input type="number" id="cashQty" value="1"></div><div id="cashKgBox" style="display:none"><label>Weight (Kg)</label><input type="number" id="cashKg" value="0" step="0.01"></div></div>
+<div class="bg"><div><label id="cashRateLabel">Rate - Per Bag</label><input type="number" id="cashRate" value="100"></div><div><label>Total</label><input type="number" id="cashTotal" value="0" step="0.01" style="background:#fff;border:3px solid #2e7d32"></div></div>
+<button class="btn" style="background:#2e7d32" onclick="saveCash()">Save Cash</button>
+<div class="bg" style="margin-top:14px"><div style="background:#e8f5e9;border:3px solid #2e7d32;border-radius:10px;padding:12px;text-align:center"><div style="font-size:16px;font-weight:900">Today Cash</div><div id="todayCash" style="color:#2e7d32;font-size:30px;font-weight:900">0</div></div><div style="background:#fff3e0;border:3px solid #ef6c00;border-radius:10px;padding:12px;text-align:center"><div style="font-size:16px;font-weight:900">Month Cash</div><div id="monthCash" style="color:#ef6c00;font-size:30px;font-weight:900">0</div></div></div>
+<label style="margin-top:14px">Month</label><select id="cashFilter" onchange="renderCash()" style="font-size:22px;background:#c8e6c9;border:3px solid green"></select>
+<table id="cashTable"><thead><tr><th>Date</th><th>Item</th><th>Qty / Kg</th><th>Rate</th><th>Total</th><th>Del</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+<script>
+const firebaseConfig = { apiKey: "AIzaSyCaKQ6OULw6AmxcGzVYBtO--xbz1Of3jP0", authDomain: "waleed-khal-chokar-store-khata.firebaseapp.com", databaseURL: "https://waleed-khal-chokar-store-khata-default-rtdb.firebaseio.com", projectId: "waleed-khal-chokar-store-khata", storageBucket: "waleed-khal-chokar-store-khata.firebasestorage.app", messagingSenderId: "399681240691", appId: "1:399681240691:web:e6b86fb8ef85ffdae17406", measurementId: "G-11TWR2PS3T" };
+let db={customers:{},entries:[],rates:{Khal:2000,Chokar:1500,Feed:3000,Roti:50}};
+let cashEntries=[];
+let firebaseDB=null;
+function initFirebase(){try{firebase.initializeApp(firebaseConfig);firebaseDB=firebase.database();listenData();listenCash();}catch(e){}}
+function listenData(){firebaseDB.ref('waleed_khal_chokar').on('value',function(s){let d=s.val();if(d){db.customers=d.customers||{};db.entries=d.entries?Object.values(d.entries):[];if(d.rates)db.rates=d.rates;}refresh();updateRateInputs();});}
+function listenCash(){firebaseDB.ref('waleed_khal_chokar_cash').on('value',function(s){let d=s.val();cashEntries=d?Object.entries(d).map(function(pair){let o=pair[1];o._key=pair[0];return o;}):[];renderCash();});}
+let curD=new Date();
+function fillDays(id){let sel=document.getElementById(id);sel.innerHTML='';for(let i=1;i<=31;i++){let v=String(i).padStart(2,'0');let o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o);}}
+function fillYears(id){let sel=document.getElementById(id);sel.innerHTML='';for(let yy=2024;yy<=2030;yy++){let o=document.createElement('option');o.value=yy;o.textContent=yy;sel.appendChild(o);}}
+function initDates(){fillDays('dDay');fillYears('dYear');fillDays('cDay');fillYears('cYear');document.getElementById('dDay').value=String(curD.getDate()).padStart(2,'0');document.getElementById('dMonth').value=String(curD.getMonth()+1).padStart(2,'0');document.getElementById('dYear').value=curD.getFullYear();document.getElementById('cDay').value=String(curD.getDate()).padStart(2,'0');document.getElementById('cMonth').value=String(curD.getMonth()+1).padStart(2,'0');document.getElementById('cYear').value=curD.getFullYear();}
+initDates();
+let curMonth=String(curD.getMonth()+1).padStart(2,'0');
+function addC(){let n=document.getElementById('newc').value.trim();let p=document.getElementById('newcPhone').value.trim();if(!n)return alert('Name');firebaseDB.ref('waleed_khal_chokar/customers/'+n).set({phone:p,qty:1,rate:100});document.getElementById('newc').value='';document.getElementById('newcPhone').value='';}
+function saveRate(){let it=document.getElementById('item').value;let r=parseFloat(document.getElementById('rate').value)||0;db.rates[it]=r;firebaseDB.ref('waleed_khal_chokar/rates/'+it).set(r);updateRateInputs();}
+function saveRateFromManage(item){let r=parseFloat(document.getElementById('rate_'+item).value)||0;db.rates[item]=r;firebaseDB.ref('waleed_khal_chokar/rates/'+item).set(r);if(document.getElementById('item').value===item){document.getElementById('rate').value=r;calc();}if(document.getElementById('cashItem').value===item){document.getElementById('cashRate').value=r;calcCash();}}
+function saveAllRates(){['Khal','Chokar','Feed','Roti'].forEach(function(it){let r=parseFloat(document.getElementById('rate_'+it).value)||0;db.rates[it]=r;firebaseDB.ref('waleed_khal_chokar/rates/'+it).set(r);});alert('Rates Saved');onItemChange();onCashItemChange();}
+function updateRateInputs(){if(document.getElementById('rate_Khal')){document.getElementById('rate_Khal').value=db.rates.Khal||0;document.getElementById('rate_Chokar').value=db.rates.Chokar||0;document.getElementById('rate_Feed').value=db.rates.Feed||0;document.getElementById('rate_Roti').value=db.rates.Roti||0;}}
+function onEntryTypeChange(){let t=document.getElementById('entryType').value;if(t==='Payment'){document.getElementById('saleBox').style.display='none';document.getElementById('kirayaBox').style.display='none';}else if(t==='Kiraya'){document.getElementById('saleBox').style.display='none';document.getElementById('kirayaBox').style.display='block';}else{document.getElementById('saleBox').style.display='block';document.getElementById('kirayaBox').style.display='none';onItemChange();}}
+function onItemChange(){let it=document.getElementById('item').value;let qtyBox=document.getElementById('qtyBox');let kgBox=document.getElementById('kgBox');let rateLabel=document.getElementById('rateLabel');if(it==='Roti'){qtyBox.style.display='none';kgBox.style.display='block';rateLabel.innerText='Rate - Per Kg';}else{qtyBox.style.display='block';kgBox.style.display='none';rateLabel.innerText='Rate - Per Bag ('+it+')';}if(db.rates[it]!=undefined){document.getElementById('rate').value=db.rates[it];}calc();}
+function onCashItemChange(){let it=document.getElementById('cashItem').value;let qtyBox=document.getElementById('cashQtyBox');let kgBox=document.getElementById('cashKgBox');let rateLabel=document.getElementById('cashRateLabel');if(it==='Roti'){qtyBox.style.display='none';kgBox.style.display='block';rateLabel.innerText='Rate - Per Kg';}else{qtyBox.style.display='block';kgBox.style.display='none';rateLabel.innerText='Rate - Per Bag ('+it+')';}if(db.rates[it]!=undefined){document.getElementById('cashRate').value=db.rates[it];}calcCash();}
+function refresh(){let s=document.getElementById('cust');let cur=s.value;s.innerHTML='';Object.keys(db.customers).forEach(function(c){let o=document.createElement('option');o.value=c;o.textContent=c;s.appendChild(o);});if(cur)s.value=cur;let mf=document.getElementById('mFilter');if(mf.options.length==0){for(let i=1;i<=12;i++){let v=String(i).padStart(2,'0');let o=document.createElement('option');o.value=v;o.textContent=v;mf.appendChild(o);}mf.value=curMonth;}let cf=document.getElementById('cashFilter');if(cf.options.length==0){for(let i=1;i<=12;i++){let v=String(i).padStart(2,'0');let o=document.createElement('option');o.value=v;o.textContent=v;cf.appendChild(o);}cf.value=curMonth;}let cff=document.getElementById('cFilter');let kc=document.getElementById('kCust');let ro=document.getElementById('renameOld');let del=document.getElementById('deleteCust');let waCust=document.getElementById('waCust');let curW=waCust.value;cff.innerHTML='<option value="">-- All --</option>';kc.innerHTML='';ro.innerHTML='';del.innerHTML='';waCust.innerHTML='';Object.keys(db.customers).forEach(function(c){let o=document.createElement('option');o.value=c;o.textContent=c;cff.appendChild(o);let o2=o.cloneNode(true);kc.appendChild(o2);let o3=o.cloneNode(true);ro.appendChild(o3);let o4=o.cloneNode(true);del.appendChild(o4);let o5=document.createElement('option');o5.value=c;o5.textContent=c;waCust.appendChild(o5);});if(curW)waCust.value=curW;renderReport();renderKhata();autoFillCustNumber();}
+function autoFillCustNumber(){let c=document.getElementById('waCust').value;if(c&&db.customers[c]&&db.customers[c].phone){document.getElementById('waNumber').value=db.customers[c].phone;}}
+function fillCustPhone(){let c=document.getElementById('renameOld').value;if(c&&db.customers[c]){document.getElementById('renameNew').value=c;document.getElementById('renameNewPhone').value=db.customers[c].phone||'';}}
+document.getElementById('qty').addEventListener('input',calc);document.getElementById('rate').addEventListener('input',calc);document.getElementById('kg').addEventListener('input',calc);
+document.getElementById('cashQty').addEventListener('input',calcCash);document.getElementById('cashRate').addEventListener('input',calcCash);document.getElementById('cashKg').addEventListener('input',calcCash);
+function calc(){let it=document.getElementById('item').value;let q=parseFloat(document.getElementById('qty').value)||0;let r=parseFloat(document.getElementById('rate').value)||0;let kg=parseFloat(document.getElementById('kg').value)||0;if(it==='Roti'){document.getElementById('total').value=Math.round(kg*r);}else{document.getElementById('total').value=Math.round(q*r);}}
+function calcCash(){let it=document.getElementById('cashItem').value;let q=parseFloat(document.getElementById('cashQty').value)||0;let r=parseFloat(document.getElementById('cashRate').value)||0;let kg=parseFloat(document.getElementById('cashKg').value)||0;if(it==='Roti'){document.getElementById('cashTotal').value=Math.round(kg*r);}else{document.getElementById('cashTotal').value=Math.round(q*r);}}
+function getFullDate(){return document.getElementById('dYear').value+'-'+document.getElementById('dMonth').value+'-'+document.getElementById('dDay').value;}
+function getCashDate(){return document.getElementById('cYear').value+'-'+document.getElementById('cMonth').value+'-'+document.getElementById('cDay').value;}
+function save(){let fullDate=getFullDate();let month=document.getElementById('dMonth').value;let type=document.getElementById('entryType').value;if(type==='Sale')saveRate();let e;if(type==='Payment'){e={date:fullDate,month:month,customer:document.getElementById('cust').value,entryType:'Payment',item:'-',qty:'-',kg:'-',rate:0,total:0,jama:document.getElementById('jama').value||0};}else if(type==='Kiraya'){let ka=parseFloat(document.getElementById('kirayaAmt').value)||0;e={date:fullDate,month:month,customer:document.getElementById('cust').value,entryType:'Kiraya',item:'Kiraya',qty:'-',kg:'-',rate:ka,total:ka,jama:document.getElementById('jama').value||0};}else{e={date:fullDate,month:month,customer:document.getElementById('cust').value,entryType:'Sale',item:document.getElementById('item').value,qty:document.getElementById('item').value==='Roti'?' - ':(document.getElementById('qty').value||0),kg:document.getElementById('item').value==='Roti'?(document.getElementById('kg').value||0):' - ',rate:document.getElementById('rate').value||0,total:document.getElementById('total').value||0,jama:document.getElementById('jama').value||0};}if(!e.customer)return alert('Select Customer');let k=firebaseDB.ref('waleed_khal_chokar/entries').push().key;firebaseDB.ref('waleed_khal_chokar/entries/'+k).set(e);document.getElementById('jama').value='';document.getElementById('kirayaAmt').value='';alert('Saved');}
+function saveCash(){let fullDate=getCashDate();let month=document.getElementById('cMonth').value;let it=document.getElementById('cashItem').value;let r=parseFloat(document.getElementById('cashRate').value)||0;db.rates[it]=r;firebaseDB.ref('waleed_khal_chokar/rates/'+it).set(r);let e={date:fullDate,month:month,item:it,qty:it==='Roti'?' - ':(document.getElementById('cashQty').value||0),kg:it==='Roti'?(document.getElementById('cashKg').value||0):' - ',rate:r,total:document.getElementById('cashTotal').value||0};let k=firebaseDB.ref('waleed_khal_chokar_cash').push().key;firebaseDB.ref('waleed_khal_chokar_cash/'+k).set(e);alert('Saved');}
+function getMonthKey(en){if(en.date&&en.date.length>=7)return en.date.substring(0,7);return '2026-'+(en.month||'00');}
+function calculateBalances(customer){
+let list=db.entries.filter(function(en){return !customer||en.customer==customer;});
+let bills=[];let payments=[];
+list.forEach(function(en){let m=getMonthKey(en);let bill=parseFloat(en.total)||0;let jama=parseFloat(en.jama)||0;if(bill>0)bills.push({date:String(en.date),month:m,remaining:bill,total:bill});if(jama>0)payments.push({date:String(en.date),amount:jama});});
+bills.sort(function(a,b){return a.date.localeCompare(b.date);});
+payments.sort(function(a,b){return a.date.localeCompare(b.date);});
+let monthlyBill={};bills.forEach(function(b){monthlyBill[b.month]=(monthlyBill[b.month]||0)+b.total;});
+let totalBill=0;bills.forEach(function(b){totalBill+=b.total;});
+let totalJama=0;payments.forEach(function(p){totalJama+=p.amount;});
+let advance=0;
+payments.forEach(function(p){let left=p.amount;for(let b of bills){if(left<=0)break;if(b.remaining<=0)continue;if(b.date>p.date)continue;let cut=Math.min(b.remaining,left);b.remaining-=cut;left-=cut;}if(left>0)advance+=left;});
+if(advance>0){for(let b of bills){if(advance<=0)break;if(b.remaining<=0)continue;let cut=Math.min(b.remaining,advance);b.remaining-=cut;advance-=cut;}}
+let perMonth={};bills.forEach(function(b){perMonth[b.month]=(perMonth[b.month]||0)+b.remaining;});
+Object.keys(monthlyBill).forEach(function(m){if(perMonth[m]==undefined)perMonth[m]=0;});
+let totalPending=Math.max(0,totalBill-totalJama);
+if(totalPending==0){Object.keys(perMonth).forEach(function(m){perMonth[m]=0;});}
+return {perMonth:perMonth,total:totalPending,monthlyBill:monthlyBill,totalBill:totalBill,totalJama:totalJama};
+}
+function monthLabel(key){let p=key.split('-');let names=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return (names[parseInt(p[1])]||p[1])+' '+p[0];}
+function renderReport(){
+let selMonth=document.getElementById('mFilter').value;let c=document.getElementById('cFilter').value;
+let tb=document.querySelector('#rt tbody');tb.innerHTML='';
+let list=db.entries.filter(function(en){return en.month==selMonth&&(!c||en.customer==c);});
+list.sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+list.forEach(function(en){let disp=String(en.date).split('-').reverse().join('/');let qtyShow=en.entryType==='Payment'?'-':(en.item==='Roti'?en.kg+' Kg':en.item==='Kiraya'?'-':en.qty+' Bag');let jamaVal=parseFloat(en.jama)||0;let jamaStyle='';if(en.entryType==='Payment'||jamaVal>0){jamaStyle=' style="background:#ff9800;color:#fff;font-size:20px"';}let rowStyle='';if(en.entryType==='Kiraya'||en.item==='Kiraya'){rowStyle=' style="background:#c8e6c9"';}tb.innerHTML+='<tr'+rowStyle+'><td>'+disp+'</td><td>'+en.customer+'</td><td>'+(en.entryType||'Sale')+'</td><td>'+(en.item||'-')+'</td><td>'+qtyShow+'</td><td>'+en.total+'</td><td'+jamaStyle+'>'+en.jama+'</td><td><button onclick="delEntry(\''+en.date+'-'+en.customer+'-'+en.total+'-'+en.jama+'\')">X</button></td></tr>';});
+let curKey=document.getElementById('dYear').value+'-'+selMonth;
+let bal=calculateBalances(c||null);
+let val=bal.perMonth[curKey];if(val==undefined)val=0;
+document.getElementById('mb').innerText=val;
+let billVal=bal.monthlyBill[curKey];if(billVal==undefined)billVal=0;
+document.getElementById('mbBill').innerText=billVal;
+}
+function renderCash(){
+let selMonth=document.getElementById('cashFilter').value;
+let tb=document.querySelector('#cashTable tbody');if(!tb)return;tb.innerHTML='';
+let curKey=document.getElementById('cYear').value+'-'+selMonth;
+let todayStr=curD.getFullYear()+'-'+String(curD.getMonth()+1).padStart(2,'0')+'-'+String(curD.getDate()).padStart(2,'0');
+let monthTotal=0;let todayTotal=0;
+cashEntries.forEach(function(en){if(getMonthKey(en)===curKey)monthTotal+=parseFloat(en.total)||0;if(en.date===todayStr)todayTotal+=parseFloat(en.total)||0;});
+document.getElementById('monthCash').innerText=monthTotal;
+document.getElementById('todayCash').innerText=todayTotal;
+let list=cashEntries.filter(function(en){return en.month==selMonth;});
+list.sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+list.forEach(function(en){let disp=String(en.date).split('-').reverse().join('/');let qtyShow=en.item==='Roti'?en.kg+' Kg':en.qty+' Bag';tb.innerHTML+='<tr><td>'+disp+'</td><td>'+en.item+'</td><td>'+qtyShow+'</td><td>'+en.rate+'</td><td>'+en.total+'</td><td><button onclick="delCash(\''+en._key+'\')">X</button></td></tr>';});
+}
+function delCash(key){if(!confirm('Delete?'))return;firebaseDB.ref('waleed_khal_chokar_cash/'+key).remove();}
+function renderKhata(){
+let c=document.getElementById('kCust').value;if(!c){document.getElementById('kName').innerText='-';document.getElementById('kb').innerText='0';document.getElementById('kDetails').innerHTML='';document.getElementById('kSummary').innerHTML='';return;}
+let bal=calculateBalances(c);document.getElementById('kName').innerText=c;document.getElementById('kb').innerText=bal.total;
+document.getElementById('kSummary').innerHTML='Total Bill: '+bal.totalBill+' - Total Received: '+bal.totalJama+' = Baqaya: '+bal.total;
+let det='<b>Month Wise Baqaya:</b><br>';Object.keys(bal.perMonth).sort(function(a,b){return a.localeCompare(b);}).forEach(function(m){if(bal.perMonth[m]>0)det+=monthLabel(m)+': <b style="color:red">'+bal.perMonth[m]+'</b><br>';else det+=monthLabel(m)+': <b style="color:green">0</b><br>';});
+document.getElementById('kDetails').innerHTML=det;
+}
+function delEntry(id){if(!confirm('Delete?'))return;firebaseDB.ref('waleed_khal_chokar/entries').once('value',function(snap){let vals=snap.val();for(let k in vals){let en=vals[k];if((en.date+'-'+en.customer+'-'+en.total+'-'+en.jama)==id){firebaseDB.ref('waleed_khal_chokar/entries/'+k).remove();break;}}});}
+function show(id,btn){['e','r','s','cash'].forEach(function(x){document.getElementById(x).style.display='none';});document.getElementById(id).style.display='block';document.querySelectorAll('.t').forEach(function(t){t.classList.remove('active');});btn.classList.add('active');}
+function renameCustomerAct(){let o=document.getElementById('renameOld').value;let n=document.getElementById('renameNew').value.trim();let p=document.getElementById('renameNewPhone').value.trim();if(!o||!n)return alert('Name');firebaseDB.ref('waleed_khal_chokar/customers/'+o).once('value',function(s){let d=s.val();if(d){firebaseDB.ref('waleed_khal_chokar/customers/'+n).set({phone:p||d.phone||'',qty:d.qty||1,rate:d.rate||100});if(o!=n)firebaseDB.ref('waleed_khal_chokar/customers/'+o).remove();}});firebaseDB.ref('waleed_khal_chokar/entries').once('value',function(s){let v=s.val();for(let k in v){if(v[k].customer==o){firebaseDB.ref('waleed_khal_chokar/entries/'+k+'/customer').set(n);}}});alert('Updated');}
+function deleteCustomerAct(){let c=document.getElementById('deleteCust').value;if(!c)return;if(!confirm('Delete '+c+'?'))return;firebaseDB.ref('waleed_khal_chokar/customers/'+c).remove();firebaseDB.ref('waleed_khal_chokar/entries').once('value',function(s){let v=s.val();for(let k in v){if(v[k].customer==c){firebaseDB.ref('waleed_khal_chokar/entries/'+k).remove();}}});}
+function shareCustomerWA(){let c=document.getElementById('waCust').value;if(!c)return alert('Customer');let m=document.getElementById('waMonth').value;let bal=calculateBalances(c);let txt='*Waleed Khal Chokar Store*%0A*Customer:* '+encodeURIComponent(c)+'%0A';if(m){let key=document.getElementById('dYear').value+'-'+m;txt+='*Month:* '+m+'%0A*Month Bill:* '+bal.monthlyBill[key]+'%0A*Month Baqaya:* '+(bal.perMonth[key]||0)+'%0A';}txt+='*Total Bill:* '+bal.totalBill+'%0A*Total Received:* '+bal.totalJama+'%0A*Total Baqaya:* '+bal.total+'%0A';let num=document.getElementById('waNumber').value.replace(/[^0-9]/g,'');if(num.length==10)num='92'+num;if(num.length==11&&num.startsWith('0'))num='92'+num.substring(1);window.open('https://wa.me/'+num+'?text='+txt,'_blank');}
+let micRunning=false;
+function startVoice(){
+let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){document.getElementById('micStatus').innerText='Mic is mobile me nahi hai, Chrome me kholo';return;}
+if(micRunning)return;
+micRunning=true;
+document.getElementById('micStatus').innerText='Sun raha hun... bolo...';
+document.getElementById('micBtn').innerText='🎤 Sun raha hun...';
+try{
+let r=new SR();
+r.lang='ur-PK';
+r.continuous=false;
+r.interimResults=false;
+r.maxAlternatives=1;
+r.onresult=function(e){
+let txt=e.results[0][0].transcript;
+document.getElementById('micStatus').innerText='Tumne bola: '+txt;
+parseVoice(txt);
+micRunning=false;
+document.getElementById('micBtn').innerText='🎤 Mic - Bolo';
+};
+r.onerror=function(ev){
+if(ev.error=='not-allowed'||ev.error=='service-not-allowed'){
+document.getElementById('micStatus').innerText='Mic ki ijazat nahi mili, upar Lock se Allow karo';
+micRunning=false;
+document.getElementById('micBtn').innerText='🎤 Mic - Bolo';
+return;
+}
+let r2=new SR();
+r2.lang='en-US';
+r2.onresult=function(e2){
+let txt=e2.results[0][0].transcript;
+document.getElementById('micStatus').innerText='Tumne bola: '+txt;
+parseVoice(txt);
+micRunning=false;
+document.getElementById('micBtn').innerText='🎤 Mic - Bolo';
+};
+r2.onerror=function(){
+document.getElementById('micStatus').innerText='Dobara try karo, awaz saaf nahi aayi';
+micRunning=false;
+document.getElementById('micBtn').innerText='🎤 Mic - Bolo';
+};
+try{r2.start();}catch(e2){}
+};
+r.onend=function(){if(micRunning){micRunning=false;document.getElementById('micBtn').innerText='🎤 Mic - Bolo';}};
+r.start();
+}catch(err){
+document.getElementById('micStatus').innerText='Mic start nahi hua, dobara dabao';
+micRunning=false;
+document.getElementById('micBtn').innerText='🎤 Mic - Bolo';
+}
+}
+function parseVoice(txt){
+let low=txt.toLowerCase();
+low=low.replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);});
+low=low.replace(/dus/g,'10').replace(/ bees /g,' 20 ').replace(/tees/g,'30');
+let nums=low.match(/\d+(\.\d+)?/g)||[];
+let num=nums.length?parseFloat(nums[0]):0;
+let name=Object.keys(db.customers).find(function(f){return low.includes(f.toLowerCase().split(' ')[0]);})||'';
+if(name)document.getElementById('cust').value=name;
+if(document.getElementById('entryType').value!=='Sale'){document.getElementById('entryType').value='Sale';onEntryTypeChange();}
+if(low.includes('khal'))document.getElementById('item').value='Khal';
+else if(low.includes('chokar')||low.includes('choker')||low.includes('chokar'))document.getElementById('item').value='Chokar';
+else if(low.includes('feed')||low.includes('panjnad')||low.includes('punjnad')||low.includes('panjnad'))document.getElementById('item').value='Feed';
+else if(low.includes('roti'))document.getElementById('item').value='Roti';
+onItemChange();
+if(document.getElementById('item').value==='Roti'){if(num)document.getElementById('kg').value=num;}
+else{if(num)document.getElementById('qty').value=num;}
+if(nums.length>1){document.getElementById('rate').value=nums[1];}
+calc();
+}
+function getUnpaidEntries(c){
+let list=db.entries.filter(function(en){return en.customer==c&&(en.entryType=='Sale'||en.entryType=='Kiraya');}).sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+let payments=db.entries.filter(function(en){return en.customer==c;}).sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+let bills=list.map(function(en){let o={};for(let k in en)o[k]=en[k];o.remaining=parseFloat(en.total)||0;return o;});
+payments.forEach(function(p){let left=parseFloat(p.jama)||0;for(let b of bills){if(left<=0)break;if(b.remaining<=0)continue;let cut=Math.min(b.remaining,left);b.remaining-=cut;left-=cut;}if(left>0&&p.entryType=='Payment'){for(let b of bills){if(left<=0)break;if(b.remaining<=0)continue;let cut=Math.min(b.remaining,left);b.remaining-=cut;left-=cut;}}});
+return bills.filter(function(b){return b.remaining>0.5;});
+}
+function makeBill(){
+let c=document.getElementById('cFilter').value||document.getElementById('kCust').value;if(!c)return alert('Customer');
+let unpaid=getUnpaidEntries(c);
+let now=new Date();let disp=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
+let groups={};
+unpaid.forEach(function(x){
+let key=x.item+'|'+x.rate;
+if(!groups[key])groups[key]={item:x.item,rate:parseFloat(x.rate)||0,qty:0,kg:0,amt:0};
+let full=parseFloat(x.total)||0;
+let ratio=full>0?x.remaining/full:1;
+if(x.item==='Kiraya'){groups[key].qty+=1;groups[key].amt+=x.remaining;}
+else if(x.item==='Roti'){groups[key].kg+=(parseFloat(x.kg)||0)*ratio;groups[key].amt+=x.remaining;}
+else{groups[key].qty+=(parseFloat(x.qty)||0)*ratio;groups[key].amt+=x.remaining;}
+});
+let rows='';let total=0;let i=0;
+for(let k in groups){let g=groups[k];i++;total+=g.amt;let qtyShow='';if(g.item==='Kiraya')qtyShow=g.qty+' - ';else if(g.item==='Roti')qtyShow=Math.ceil(g.kg)+' Kg';else qtyShow=Math.ceil(g.qty)+' Bag';rows+='<tr><td>'+i+'</td><td>'+g.item+'</td><td>'+qtyShow+'</td><td>'+Math.round(g.rate).toLocaleString()+'</td><td>'+Math.round(g.amt).toLocaleString()+'</td></tr>';}
+if(!i)rows='<tr><td colspan="5">0</td></tr>';
+document.getElementById('billArea').innerHTML='<div id="billCard"><div class="billHead"><h2>Waleed</h2><div class="store">Khal Chokar Store</div><small>— Quality Feed, Healthy Animals —</small></div><div class="billInfo"><div><b>Customer Name:</b><span>'+c+'</span></div><div><b>Date:</b><span>'+disp+'</span></div></div><table class="billTable"><tr><th>Sr.#</th><th>Item Description</th><th>Quantity</th><th>Rate (Rs.)</th><th>Amount (Rs.)</th></tr>'+rows+'</table><div class="billFoot"><div class="thanks">Thank You!<div style="font-size:11px;color:#333;font-style:normal">For Your Business</div></div><div class="total">Total:<span>Rs. '+Math.round(total).toLocaleString()+'</span></div></div><div class="billBottom">Premium Quality Feed | Healthy Animals | Your Trust Our Priority | Waleed Khal Chokar Store</div></div>';
+document.getElementById('dlBtn').style.display='block';
+}
+function downloadBill(){html2canvas(document.getElementById('billCard'),{scale:2}).then(function(c){let a=document.createElement('a');a.download='Bill-'+(document.getElementById('cFilter').value||'customer')+'.jpg';a.href=c.toDataURL('image/jpeg',0.95);a.click();});}
+initFirebase();calc();calcCash();initDates();onItemChange();onCashItemChange();updateRateInputs();onEntryTypeChange();
+</script></body></html>
